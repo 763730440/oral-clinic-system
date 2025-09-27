@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>胡秀丽口腔诊所 - 病人信息录入</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 26px;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .form-container {
+            padding: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .form-group input, 
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .required {
+            color: #f44336;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 15px;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+        }
+
+        .submit-btn {
+            width: 100%;
+            background: linear-gradient(45deg, #56ab2f, #a8e6cf);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(86, 171, 47, 0.3);
+        }
+
+        .submit-btn:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .success-message {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .doctor-login {
+            background: #f8f9fa;
+            border-top: 3px solid #667eea;
+            padding: 25px;
+            margin-top: 30px;
+        }
+
+        .doctor-login h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .login-form {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            align-items: end;
+        }
+
+        .login-input {
+            flex: 1;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+
+        .login-btn {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .login-btn:hover {
+            background: #0056b3;
+        }
+
+        .admin-panel {
+            display: none;
+            background: #e8f5e8;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 15px;
+        }
+
+        .admin-panel.show {
+            display: block;
+        }
+
+        .admin-btn {
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-right: 10px;
+            margin-bottom: 10px;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .admin-btn:hover {
+            background: #5a6268;
+            transform: translateY(-1px);
+        }
+
+        .admin-btn.primary {
+            background: #007bff;
+        }
+
+        .admin-btn.primary:hover {
+            background: #0056b3;
+        }
+
+        .admin-btn.danger {
+            background: #dc3545;
+        }
+
+        .admin-btn.danger:hover {
+            background: #c82333;
+        }
+
+        .patient-count {
+            background: #fff;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            font-weight: 500;
+            border-left: 4px solid #28a745;
+        }
+
+        .login-status {
+            background: #d1ecf1;
+            color: #0c5460;
+            padding: 10px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        .login-status.show {
+            display: block;
+        }
+
+        .logout-btn {
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 12px;
+            float: right;
+        }
+
+        @media (max-width: 768px) {
+            .form-row, .login-form {
+                flex-direction: column;
+                gap: 0;
+            }
+            
+            .container {
+                margin: 10px;
+            }
+            
+            .form-container, .doctor-login {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🦷 胡秀丽口腔诊所</h1>
+            <p>门诊病志 - 病人基本信息录入</p>
+        </div>
+
+        <div class="form-container">
+            <div class="success-message" id="successMessage">
+                ✅ 信息录入成功！档案号：<span id="archiveNumber"></span>，请告知医生。
+            </div>
+
+            <form id="patientForm">
+                <div class="form-group">
+                    <label for="name">姓名 <span class="required">*</span></label>
+                    <input type="text" id="name" name="name" required placeholder="请输入患者姓名">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="gender">性别 <span class="required">*</span></label>
+                        <select id="gender" name="gender" required>
+                            <option value="">请选择</option>
+                            <option value="男">男</option>
+                            <option value="女">女</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="age">年龄 <span class="required">*</span></label>
+                        <input type="number" id="age" name="age" min="0" max="150" required placeholder="岁">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">电话 <span class="required">*</span></label>
+                    <input type="tel" id="phone" name="phone" pattern="[0-9]{11}" maxlength="11" required placeholder="请输入11位手机号">
+                </div>
+
+                <div class="form-group">
+                    <label for="workplace">单位</label>
+                    <input type="text" id="workplace" name="workplace" placeholder="工作单位（可选）">
+                </div>
+
+                <div class="form-group">
+                    <label for="address">住所</label>
+                    <input type="text" id="address" name="address" placeholder="家庭住址（可选）">
+                </div>
+
+                <div class="form-group">
+                    <label for="allergies">既往史</label>
+                    <textarea id="allergies" name="allergies" rows="3" placeholder="请描述过敏史、既往疾病史等，如无请填写"无""></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="familyHistory">家族史及个人史</label>
+                    <textarea id="familyHistory" name="familyHistory" rows="3" placeholder="请描述家族遗传病史、个人不良嗜好等，如无请填写"无""></textarea>
+                </div>
+
+                <button type="submit" class="submit-btn" id="submitBtn">
+                    📝 提交基本信息
+                </button>
+            </form>
+
+            <div class="doctor-login">
+                <h3>🔐 医生登录</h3>
+                
+                <div class="login-status" id="loginStatus">
+                    已登录为医生
+                    <button class="logout-btn" onclick="logout()">退出</button>
+                </div>
+
+                <div id="loginForm">
+                    <div class="login-form">
+                        <input type="password" id="doctorPassword" class="login-input" placeholder="请输入医生密码" maxlength="20">
+                        <button type="button" class="login-btn" onclick="doctorLogin()">登录</button>
+                    </div>
+                    <p style="color: #666; font-size: 12px;">医生登录后可管理患者数据</p>
+                </div>
+
+                <div class="admin-panel" id="adminPanel">
+                    <div class="patient-count" id="patientCount">
+                        今日已录入：0 位患者
+                    </div>
+                    <button class="admin-btn primary" onclick="downloadSingleExcel()">📥 下载综合病历Excel</button>
+                    <button class="admin-btn" onclick="downloadIndividualExcels()">📋 下载分页病历Excel</button>
+                    <button class="admin-btn" onclick="viewPatientList()">👥 查看患者列表</button>
+                    <button class="admin-btn danger" onclick="clearTodayData()">🗑️ 清空今日数据</button>
+                    <button class="admin-btn" onclick="generateQRCode()">📱 生成二维码</button>
+                    <p style="margin-top: 10px; color: #666; font-size: 12px;">
+                        💡 综合Excel：所有患者在一个文件中分工作表<br>
+                        💡 分页Excel：每个患者单独一个文件
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 存储病人数据
+        let patientData = JSON.parse(localStorage.getItem('oralClinicPatients')) || [];
+        
+        // 医生签章固定名称和密码
+        const DOCTOR_NAME = "胡秀丽";
+        const DOCTOR_PASSWORD = "2991234"; // 您可以修改这个密码
+        
+        // 检查登录状态
+        let isLoggedIn = sessionStorage.getItem('doctorLoggedIn') === 'true';
+
+        // 获取下一个档案号
+        function getNextArchiveNumber() {
+            const today = new Date().toISOString().split('T')[0].replace(/-/g, '');
+            const todayPatients = patientData.filter(p => p.档案号.startsWith(today));
+            return today + String(todayPatients.length + 1).padStart(3, '0');
+        }
+
+        // 更新患者统计
+        function updatePatientCount() {
+            const today = new Date().toISOString().split('T')[0];
+            const todayCount = patientData.filter(p => p.初诊日期 === today).length;
+            document.getElementById('patientCount').textContent = `今日已录入：${todayCount} 位患者`;
+        }
+
+        // 更新登录状态显示
+        function updateLoginStatus() {
+            const loginForm = document.getElementById('loginForm');
+            const loginStatus = document.getElementById('loginStatus');
+            const adminPanel = document.getElementById('adminPanel');
+            
+            if (isLoggedIn) {
+                loginForm.style.display = 'none';
+                loginStatus.classList.add('show');
+                adminPanel.classList.add('show');
+                updatePatientCount();
+            } else {
+                loginForm.style.display = 'block';
+                loginStatus.classList.remove('show');
+                adminPanel.classList.remove('show');
+            }
+        }
+
+        // 医生登录
+        function doctorLogin() {
+            const password = document.getElementById('doctorPassword').value;
+            if (password === DOCTOR_PASSWORD) {
+                isLoggedIn = true;
+                sessionStorage.setItem('doctorLoggedIn', 'true');
+                document.getElementById('doctorPassword').value = '';
+                updateLoginStatus();
+                alert('登录成功！');
+            } else {
+                alert('密码错误，请重新输入');
+                document.getElementById('doctorPassword').value = '';
+            }
+        }
+
+        // 退出登录
+        function logout() {
+            isLoggedIn = false;
+            sessionStorage.removeItem('doctorLoggedIn');
+            updateLoginStatus();
+            alert('已退出登录');
+        }
+
+        // 回车键登录
+        document.getElementById('doctorPassword').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                doctorLogin();
+            }
+        });
+
+        // 表单提交处理
+        document.getElementById('patientForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.disabled = true;
+            submitBtn.textContent = '录入中...';
+            
+            const formData = new FormData(this);
+            const archiveNum = getNextArchiveNumber();
+            const today = new Date().toISOString().split('T')[0];
+            
+            const patient = {
+                档案号: archiveNum,
+                姓名: formData.get('name'),
+                性别: formData.get('gender'),
+                年龄: formData.get('age'),
+                初诊日期: today,
+                电话: formData.get('phone'),
+                单位: formData.get('workplace') || '',
+                住所: formData.get('address') || '',
+                既往史: formData.get('allergies') || '无',
+                家族史及个人史: formData.get('familyHistory') || '无',
+                主诉: '', // 医生填写
+                现病史: '', // 医生填写
+                体查: '', // 医生填写
+                诊断: '', // 医生填写
+                处置: '', // 医生填写
+                医生签章: DOCTOR_NAME,
+                病史检查所见及处置: '', // 医生填写
+                复诊日期: '', // 医生填写
+                录入时间: new Date().toLocaleString('zh-CN')
+            };
+            
+            patientData.push(patient);
+            localStorage.setItem('oralClinicPatients', JSON.stringify(patientData));
+            
+            setTimeout(() => {
+                document.getElementById('archiveNumber').textContent = archiveNum;
+                document.getElementById('successMessage').style.display = 'block';
+                this.reset();
+                submitBtn.disabled = false;
+                submitBtn.textContent = '📝 提交基本信息';
+                if (isLoggedIn) updatePatientCount();
+                
+                setTimeout(() => {
+                    document.getElementById('successMessage').style.display = 'none';
+                }, 5000);
+            }, 800);
+        });
+
+        // 创建单个患者的Excel工作表
+        function createPatientWorksheet(patient) {
+            const data = [
+                ['', '', '', '胡秀丽口腔诊所门诊病志', '', ''],
+                ['档案号：', patient.档案号, '姓名：', patient.姓名, `性别：${patient.性别}`, `年龄：${patient.年龄}`],
+                ['', '', '', `初诊日期：${patient.初诊日期}`, '', ''],
+                ['电话：', patient.电话, '单位：', patient.单位, '住所：', patient.住所],
+                ['', '', '', '', '', ''],
+                ['既往史：', patient.既往史, '', '', '', ''],
+                ['', '', '', '', '', ''],
+                ['家族史及个人史：', patient.家族史及个人史, '', '', '', ''],
+                ['', '', '', '', '', ''],
+                ['主诉：', patient.主诉, '', '', '', ''],
+                ['', '', '', '', '', ''],
+                ['现病史：', patient.现病史, '', '', '', ''],
+                ['', '', '', '', '', ''],
+                ['体查：', patient.体查, '', '', '', ''],
+                ['', '', '', '', '', ''],
+                ['诊断：', patient.诊断, '', '', '', ''],
+                ['', '', '', '', '', ''],
+                ['处置：', patient.处置, '', '', '', ''],
+                ['', '', '', '', '', ''],
+                ['医生签章', '病史、检查所见及处置', '', '', '复诊日期：', ''],
+                ['', '', '', '', '', ''],
+                ['', '', '', '', '', ''],
+                ['', '', '', '', '', ''],
+                [patient.医生签章, patient.病史检查所见及处置, '', '', patient.复诊日期, '']
+            ];
+            
+            return XLSX.utils.aoa_to_sheet(data);
+        }
+
+        // 下载综合Excel（所有患者在一个文件中分工作表）
+        function downloadSingleExcel() {
+            if (!isLoggedIn) {
+                alert('请先登录');
+                return;
+            }
+
+            const today = new Date().toISOString().split('T')[0];
+            const todayPatients = patientData.filter(p => p.初诊日期 === today);
+            
+            if (todayPatients.length === 0) {
+                alert('今日暂无患者数据');
+                return;
+            }
+
+            const wb = XLSX.utils.book_new();
+            
+            todayPatients.forEach((patient, index) => {
+                const ws = createPatientWorksheet(patient);
+                
+                // 设置列宽和合并单元格
+                ws['!cols'] = [
+                    {wch: 12}, {wch: 20}, {wch: 12}, {wch: 20}, {wch: 15}, {wch: 10}
+                ];
+                
+                ws['!merges'] = [
+                    {s: {r: 0, c: 0}, e: {r: 0, c: 5}}, // 标题
+                    {s: {r: 5, c: 1}, e: {r: 6, c: 5}}, // 既往史
+                    {s: {r: 7, c: 1}, e: {r: 8, c: 5}}, // 家族史
+                    {s: {r: 9, c: 1}, e: {r: 10, c: 5}}, // 主诉
+                    {s: {r: 11, c: 1}, e: {r: 12, c: 5}}, // 现病史
+                    {s: {r: 13, c: 1}, e: {r: 14, c: 5}}, // 体查
+                    {s: {r: 15, c: 1}, e: {r: 16, c: 5}}, // 诊断
+                    {s: {r: 17, c: 1}, e: {r: 18, c: 5}}, // 处置
+                    {s: {r: 20, c: 0}, e: {r: 22, c: 0}}, // 医生签章
+                    {s: {r: 20, c: 1}, e: {r: 22, c: 3}}, // 病史检查所见及处置
+                    {s: {r: 20, c: 4}, e: {r: 22, c: 5}}  // 复诊日期
+                ];
+                
+                XLSX.utils.book_append_sheet(wb, ws, `${patient.姓名}_${patient.档案号}`);
+            });
+            
+            const fileName = `胡秀丽口腔诊所_综合病历_${today}.xlsx`;
+            XLSX.writeFile(wb, fileName);
+        }
+
+        // 下载分页Excel（每个患者单独一个文件）
+        function downloadIndividualExcels() {
+            if (!isLoggedIn) {
+                alert('请先登录');
+                return;
+            }
+
+            const today = new Date().toISOString().split('T')[0];
+            const todayPatients = patientData.filter(p => p.初诊日期 === today);
+            
+            if (todayPatients.length === 0) {
+                alert('今日暂无患者数据');
+                return;
+            }
+
+            todayPatients.forEach((patient) => {
+                const wb = XLSX.utils.book_new();
+                const ws = createPatientWorksheet(patient);
+                
+                ws['!cols'] = [
+                    {wch: 12}, {wch: 20}, {wch: 12}, {wch: 20}, {wch: 15}, {wch: 10}
+                ];
+                
+                ws['!merges'] = [
+                    {s: {r: 0, c: 0}, e: {r: 0, c: 5}},
+                    {s: {r: 5, c: 1}, e: {r: 6, c: 5}},
+                    {s: {r: 7, c: 1}, e: {r: 8, c: 5}},
+                    {s: {r: 9, c: 1}, e: {r: 10, c: 5}},
+                    {s: {r: 11, c: 1}, e: {r: 12, c: 5}},
+                    {s: {r: 13, c: 1}, e: {r: 14, c: 5}},
+                    {s: {r: 15, c: 1}, e: {r: 16, c: 5}},
+                    {s: {r: 17, c: 1}, e: {r: 18, c: 5}},
+                    {s: {r: 20, c: 0}, e: {r: 22, c: 0}},
+                    {s: {r: 20, c: 1}, e: {r: 22, c: 3}},
+                    {s: {r: 20, c: 4}, e: {r: 22, c: 5}}
+                ];
+                
+                XLSX.utils.book_append_sheet(wb, ws, '门诊病志');
+                
+                const fileName = `${patient.姓名}_${patient.档案号}_病历.xlsx`;
+                XLSX.writeFile(wb, fileName);
+            });
+            
+            alert(`已为 ${todayPatients.length} 位患者分别生成独立的病历文件`);
+        }
+
+        // 查看患者列表
+        function viewPatientList() {
+            if (!isLoggedIn) {
+                alert('请先登录');
+                return;
+            }
+
+            if (patientData.length === 0) {
+                alert('暂无患者数据');
+                return;
+            }
+            
+            let list = '患者列表：\n\n';
+            patientData.forEach((patient, index) => {
+                list += `${index + 1}. ${patient.档案号} - ${patient.姓名} (${patient.性别}, ${patient.年龄}岁) - ${patient.初诊日期}\n`;
+            });
+            
+            alert(list);
+        }
+
+        // 清空今日数据
+        function clearTodayData() {
+            if (!isLoggedIn) {
+                alert('请先登录');
+                return;
+            }
+
+            const today = new Date().toISOString().split('T')[0];
+            const todayCount = patientData.filter(p => p.初诊日期 === today).length;
+            
+            if (todayCount === 0) {
+                alert('今日暂无数据');
+                return;
+            }
+            
+            if (confirm(`确定要清空今日的 ${todayCount} 条患者数据吗？此操作不可恢复！`)) {
+                patientData = patientData.filter(p => p.初诊日期 !== today);
+                localStorage.setItem('oralClinicPatients', JSON.stringify(patientData));
+                updatePatientCount();
+                alert('今日数据已清空');
+            }
+        }
+
+        // 生成二维码
+        function generateQRCode() {
+            if (!isLoggedIn) {
+                alert('请先登录');
+                return;
+            }
+            const url = window.location.href;
+            alert(`请将以下网址生成二维码供患者扫描：\n\n${url}\n\n建议打印二维码海报放置在候诊区。`);
+        }
+
+        // 手机号验证
+        document.getElementById('phone').addEventListener('input', function(e) {
+            const value = e.target.value;
+            if (value.length === 11) {
+                const pattern = /^1[3-9]\d{9}$/;
+                if (!pattern.test(value)) {
+                    e.target.setCustomValidity('请输入正确的手机号');
+                } else {
+                    e.target.setCustomValidity('');
+                }
+            }
+        });
+
+        // 页面加载时更新状态
+        window.addEventListener('load', function() {
+            updateLoginStatus();
+        });
+    </script>
+</body>
+</html>
